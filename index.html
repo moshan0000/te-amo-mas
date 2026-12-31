@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#070811">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Un viaje entre estrellas para celebrar el año nuevo.">
 <title>Entre estrellas · Para mi Azul</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f4eefb;--muted:#a9a4bb;--gold:#ffda8b}
-html,body{margin:0;min-height:100%;background:#070811}
+html,body{margin:0;min-height:100%;background:#000}
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);overflow:hidden}
-main{position:relative;width:100%;height:100vh;height:100dvh;min-height:360px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#252037 0%,#0d0e1b 37%,#06070e 76%)}
+main{position:relative;width:100%;height:100vh;height:100dvh;min-height:360px;isolation:isolate;overflow:hidden;background:#000}
 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,14,.32),transparent 25%,transparent 72%,rgba(5,6,14,.65)),radial-gradient(ellipse at center,transparent 42%,rgba(3,4,10,.37) 100%);z-index:-1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 24%,transparent 74%,rgba(0,0,0,.55));z-index:-1}
 .top,.bottom{position:absolute;left:clamp(22px,5vw,76px);right:clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top{top:clamp(22px,4.4vh,52px)}
 .brand,.micro{font-size:10px;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:#b8b2c9}
@@ -21,6 +21,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .mark{width:24px;height:24px;position:relative;display:grid;place-items:center;color:var(--gold);font-size:22px;letter-spacing:0}
 .mark:after{content:"";position:absolute;width:25px;height:9px;border:1px solid #bca77e;border-radius:50%;transform:rotate(-35deg)}
 .top .micro{color:#8f899f}
+.top-tools{display:flex;align-items:center;gap:18px}
+#sound{background:#090909;color:#e5d6bc;border:1px solid #554b39;box-shadow:none;padding:8px 13px;font-size:12px;gap:7px}
+#sound svg{width:15px;height:15px}
+main[data-mode="bloom"] .top,main[data-mode="bloom"] .bottom,main[data-mode="bloom"] #skip{visibility:hidden}
 .bottom{bottom:clamp(22px,4.4vh,52px)}
 .line{height:1px;width:clamp(32px,8vw,120px);background:linear-gradient(90deg,#d5b879,transparent)}
 .status{display:flex;align-items:center;gap:12px}
@@ -42,6 +46,9 @@ button svg{width:17px;height:17px}
 #reveal{transform:translateY(-2vh);opacity:0}
 #reveal.show{opacity:1}
 h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae5366,0 3px 25px #120a16}
+#reveal h2 span{color:#b6d9ff;text-shadow:0 0 28px #479aff88,0 3px 25px #081321}
+#reveal{position:relative}
+#reveal:before{content:"";position:absolute;inset:-25% -22%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,rgba(0,0,0,.79) 0%,rgba(0,0,0,.43) 40%,transparent 72%)}
 #reveal .sub{color:#e1cee6;margin:18px 0 28px}
 .secondary{background:#171321a8;color:#f5dcad;border-color:#967e54;box-shadow:none;padding:11px 20px;font-size:13px}
 .secondary:hover{color:#1b1322}
@@ -54,7 +61,7 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
 <body>
 <main>
 <canvas id="sky" aria-hidden="true"></canvas><div class="shade"></div>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span> Cosmos</div><span class="micro">Una dedicatoria de año nuevo</span></header>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span> Cosmos</div><div class="top-tools"><span class="micro">Una dedicatoria de año nuevo</span><button id="sound" aria-pressed="true" aria-label="Silenciar sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q5 4 0 8m3-11q8 7 0 14"/></svg><span>Sonido</span></button></div></header>
 <div class="stage">
 <section id="intro" class="panel">
 <div class="eyebrow">Viaje estelar</div>
@@ -64,7 +71,7 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
 </section>
 <section id="reveal" class="panel" hidden tabindex="-1">
 <div class="eyebrow">Para ti</div>
-<h2>Feliz año nuevo<br>mi Azul</h2>
+<h2>Feliz año nuevo<br>mi <span>Azul</span></h2>
 <p class="sub">Que este nuevo año brille como las estrellas.</p>
 <button id="replay" class="secondary">Volver a viajar ↺</button>
 </section>
@@ -75,181 +82,321 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
 </main>
 <script>
 (() => {
-  const canvas=document.getElementById('sky'), ctx=canvas.getContext('2d');
-  const intro=document.getElementById('intro'), reveal=document.getElementById('reveal');
-  const start=document.getElementById('start'), replay=document.getElementById('replay'), skip=document.getElementById('skip');
-  const status=document.getElementById('status'), announce=document.getElementById('announce');
+  const $=id=>document.getElementById(id);
+  const canvas=$('sky'), c=canvas.getContext('2d'), intro=$('intro'), reveal=$('reveal');
+  const start=$('start'), replay=$('replay'), skip=$('skip'), sound=$('sound');
+  const status=$('status'), announce=$('announce'), main=document.querySelector('main');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let w=0,h=0,dpr=1,mode='idle',began=0,last=0,clock=0,travel=0,stars=[],bursts=[],nextBurst=0;
-  const galaxy=document.createElement('canvas'), g=galaxy.getContext('2d');
   const rand=(a,b)=>a+Math.random()*(b-a);
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-  function glow(c,x,y,r,color,alpha=1){
-    if(r<=0||alpha<=0)return;
-    c.save();c.globalAlpha=alpha;
-    const grad=c.createRadialGradient(x,y,0,x,y,r);
-    grad.addColorStop(0,color);grad.addColorStop(1,'transparent');
-    c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+  let w=0,h=0,dpr=1,stars=[],bursts=[],mode='idle',since=0,last=0,clock=0,nextBurst=0;
+  let enabled=true, audio=null, flightSound=null;
+  const galaxy=document.createElement('canvas'), g=galaxy.getContext('2d');
+  const rgb=(col,a)=>'rgba('+col.join(',')+','+clamp(a)+')';
+  const sprites=new Map();
+  function glow(ctx,x,y,r,col,a=1){
+    if(r<=0||a<=0)return;
+    const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,rgb(col,a));grad.addColorStop(.24,rgb(col,a*.36));
+    grad.addColorStop(1,rgb(col,0));ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,2*r,2*r);
   }
-  function buildGalaxy(){
+  function sparkGlow(ctx,x,y,r,col,a){
+    const key=col.join(',');
+    let sprite=sprites.get(key);
+    if(!sprite){
+      sprite=document.createElement('canvas');sprite.width=sprite.height=48;
+      glow(sprite.getContext('2d'),24,24,24,col,1);sprites.set(key,sprite);
+    }
+    ctx.globalAlpha=clamp(a);ctx.drawImage(sprite,x-r,y-r,2*r,2*r);ctx.globalAlpha=1;
+  }
+  function makeGalaxy(){
     galaxy.width=Math.round(w*dpr);galaxy.height=Math.round(h*dpr);
     g.setTransform(dpr,0,0,dpr,0,0);
-    // A soft violet halo and an inclined, granular galactic disk.
-    const cx=w*.5,cy=h*.64,R=Math.min(w*.49,h*.85);
-    g.save();g.translate(cx,cy);g.rotate(-.10);g.scale(1,.37);
-    glow(g,0,0,R*1.14,'rgba(121,89,171,.32)');
-    glow(g,0,0,R*.77,'rgba(190,152,214,.40)');
-    glow(g,0,0,R*.4,'rgba(255,222,193,.63)');
-    let seed=82731;
+    const R=Math.min(w*.49,h*.88);
+    g.save();g.translate(w*.5,h*.66);g.rotate(-.08);g.scale(1,.28);
+    glow(g,0,0,R*1.1,[124,112,198],.27);
+    glow(g,0,0,R*.65,[188,168,242],.35);
+    let seed=59420;
     const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-    for(let i=0;i<32000;i++){
-      const r=Math.pow(rnd(),.64)*R, a=rnd()*Math.PI*2;
+    for(let i=0;i<46000;i++){
+      const r=Math.pow(rnd(),.7)*R,a=rnd()*Math.PI*2;
       const arm=Math.pow((Math.cos(2*a-10*r/R)+1)/2,4);
-      if(rnd()>.24+.76*arm)continue;
+      if(rnd()>.14+.86*arm)continue;
       const x=Math.cos(a)*r,y=Math.sin(a)*r;
-      const warm=rnd()<.42, opacity=(.12+rnd()*.55)*(1-r/R*.74);
-      g.fillStyle=warm?'rgba(255,210,161,'+opacity+')':'rgba(187,167,235,'+opacity+')';
-      const size=.35+rnd()*1.3;g.fillRect(x,y,size,size);
+      const col=rnd()<.42?[255,209,155]:[187,177,255];
+      g.fillStyle=rgb(col,(.15+rnd()*.7)*(1-r/R*.8));
+      const s=.45+rnd()*1.25;g.fillRect(x,y,s,s);
     }
-    glow(g,0,0,R*.19,'rgba(255,233,199,.90)');
-    g.restore();
+    glow(g,0,0,R*.28,[255,224,184],.92);
+    glow(g,0,0,R*.10,[255,249,230],.95);g.restore();
+  }
+  function newStar(initial=true){
+    const z=initial?rand(.07,1):1;
+    return {x:rand(-1,1)*z,y:rand(-1,1)*z,z,size:rand(.55,1.65),
+      phase:rand(0,6.28),col:Math.random()<.17?[255,218,162]:[202,216,255]};
   }
   function resize(){
     w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    stars=Array.from({length:Math.min(720,Math.round(w*h/1900))},()=>({
-      x:rand(-1,1),y:rand(-1,1),z:rand(.08,1),size:rand(.45,1.55),phase:rand(0,6.28),warm:Math.random()<.14
-    }));
-    buildGalaxy();
+    c.setTransform(dpr,0,0,dpr,0,0);
+    stars=Array.from({length:Math.min(950,Math.max(220,Math.round(w*h/1550)))},()=>newStar());
+    makeGalaxy();
   }
-  function starField(t,warp,opacity){
-    const scale=Math.max(w,h)*.69,cx=w/2,cy=h/2;
-    for(const s of stars){
-      let z=s.z;
-      if(t>0)z=.06+((s.z-.06-t)% .94+.94)%.94;
-      const x=cx+s.x*w*.54*s.z/z,y=cy+s.y*h*.54*s.z/z;
-      if(x< -30||x>w+30||y< -30||y>h+30)continue;
-      const a=opacity*(.45+.35*Math.sin(clock*1.2+s.phase))*(.55+.45*(1-z));
-      const color=s.warm?'255,219,172':'211,216,255';
-      if(warp>.02){
-        const dx=(x-cx)*warp*.16,dy=(y-cy)*warp*.16;
-        const grad=ctx.createLinearGradient(x-dx,y-dy,x,y);
-        grad.addColorStop(0,'rgba('+color+',0)');grad.addColorStop(1,'rgba('+color+','+Math.min(1,a*2)+')');
-        ctx.strokeStyle=grad;ctx.lineWidth=s.size*(.7+warp);ctx.beginPath();ctx.moveTo(x-dx,y-dy);ctx.lineTo(x,y);ctx.stroke();
+  function drawStars(dt,warp,opacity){
+    const cx=w/2,cy=h/2,sx=w*.54,sy=h*.54;
+    c.save();c.globalCompositeOperation='lighter';
+    for(let i=0;i<stars.length;i++){
+      let s=stars[i];
+      if(warp>0)s.z-=dt*warp*1.05;
+      if(s.z<.035){s=stars[i]=newStar(false)}
+      const x=cx+s.x*sx/s.z,y=cy+s.y*sy/s.z;
+      if(x< -35||x>w+35||y< -35||y>h+35){
+        if(warp>0)stars[i]=newStar(false);
+        continue;
       }
-      ctx.fillStyle='rgba('+color+','+a+')';ctx.beginPath();ctx.arc(x,y,s.size*(1.15-z*.48),0,Math.PI*2);ctx.fill();
-      if(warp<.1&&s.size>1.38&&a>.42){
-        glow(ctx,x,y,8,'rgba('+color+',.6)',a);
-        ctx.strokeStyle='rgba('+color+','+(a*.65)+')';ctx.lineWidth=.6;
-        ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+3,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4);ctx.stroke();
+      const a=opacity*(.62+.23*Math.sin(clock*1.3+s.phase))*(.65+.35*(1-s.z));
+      if(warp>.015){
+        const oldZ=s.z+.035+warp*.13;
+        const px=cx+s.x*sx/oldZ,py=cy+s.y*sy/oldZ;
+        const line=c.createLinearGradient(px,py,x,y);
+        line.addColorStop(0,rgb(s.col,0));line.addColorStop(.7,rgb(s.col,a*.35));line.addColorStop(1,rgb(s.col,a));
+        c.strokeStyle=line;c.lineWidth=s.size*(.8+warp*.9);
+        c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();
+        c.strokeStyle=rgb(s.col,a*.22);c.lineWidth=s.size*4;
+        c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();
       }
+      if(s.size>1.3)sparkGlow(c,x,y,7+s.size*2,s.col,a*.48);
+      c.fillStyle=rgb(s.col,a);c.beginPath();c.arc(x,y,s.size*(1.12-s.z*.3),0,Math.PI*2);c.fill();
     }
+    c.restore();
   }
   function flare(power,t){
-    const x=w/2,y=h*.5,r=Math.min(w,h)*(.04+.19*power);
-    ctx.save();ctx.globalCompositeOperation='lighter';
-    glow(ctx,x,y,r*3.1,'rgba(255,135,20,.32)',power);
-    glow(ctx,x,y,r*1.5,'rgba(255,184,39,.7)',power);
-    ctx.translate(x,y);
-    for(let i=0;i<12;i++){
-      ctx.save();ctx.rotate(i*Math.PI/6+t*.08);ctx.scale(1,.045);
-      glow(ctx,0,0,r*(1.3+(i%3)*.35),'rgba(255,193,68,.65)',power*.65);ctx.restore();
+    const x=w/2,y=h/2,r=Math.min(w,h)*(.025+.18*power);
+    c.save();c.globalCompositeOperation='lighter';
+    glow(c,x,y,r*3.8,[255,135,18],power*.75);
+    glow(c,x,y,r*1.8,[255,185,35],power);
+    c.translate(x,y);
+    for(let i=0;i<16;i++){
+      c.save();c.rotate(i*Math.PI/8+t*.025);c.scale(1,.035+(i%3)*.008);
+      glow(c,0,0,r*(1.5+(i%4)*.35),[255,191,60],power*.68);c.restore();
     }
-    ctx.scale(1,.065);glow(ctx,0,0,r*2.7,'rgba(255,211,85,1)',power);
-    ctx.scale(1,7);glow(ctx,0,0,r*.36,'rgba(255,255,214,1)',power);
-    ctx.restore();
+    c.scale(1,.055);glow(c,0,0,r*3.2,[255,219,94],power);
+    c.scale(1,8);glow(c,0,0,r*.44,[255,255,225],power);c.restore();
   }
-  const palettes=[[255,199,112],[255,129,181],[137,198,255],[142,243,210],[210,162,255],[255,232,181]];
-  function firework(x,y){
-    const color=palettes[Math.floor(rand(0,palettes.length))], count=Math.floor(rand(65,105));
-    const speed=Math.min(w,h)*rand(.13,.25);
-    const sparks=Array.from({length:count},(_,i)=>{
-      const angle=i/count*Math.PI*2+rand(-.045,.045),v=speed*rand(.55,1.18);
-      return {vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,life:rand(1.5,2.7),tw:rand(0,6.28)};
-    });
-    bursts.push({x,y,age:0,color,sparks});
+  function screenBloom(u){
+    const reach=smooth(u/.57),fade=1-smooth((u-.56)/.44);
+    const r=Math.max(1,Math.hypot(w,h)*.61*reach);
+    c.save();c.globalAlpha=fade;
+    const grad=c.createRadialGradient(w/2,h/2,0,w/2,h/2,r);
+    grad.addColorStop(0,'#fffef0');grad.addColorStop(.26,'#fff2bb');
+    grad.addColorStop(.58,'#ffd56c');grad.addColorStop(.83,'rgba(255,172,46,.8)');grad.addColorStop(1,'rgba(255,147,20,0)');
+    c.fillStyle=grad;c.fillRect(0,0,w,h);
+    const wash=smooth((u-.30)/.20)*(1-smooth((u-.57)/.25));
+    if(wash>0){c.globalAlpha=wash;c.fillStyle='#ffe3a0';c.fillRect(0,0,w,h)}
+    c.restore();
   }
-  function drawBursts(dt){
-    ctx.save();ctx.globalCompositeOperation='lighter';
-    for(const b of bursts){
-      b.age+=dt;
-      const t=b.age;
-      if(t<.35)glow(ctx,b.x,b.y,35*(1-t/.35),'rgba(255,231,173,.9)');
-      for(const s of b.sparks){
-        const a=clamp(1-t/s.life);if(a<=0)continue;
-        const pos=u=>{const travel=(1-Math.exp(-1.1*u))/1.1;return [b.x+s.vx*travel,b.y+s.vy*travel+19*u*u]};
-        const p=pos(t),q=pos(Math.max(0,t-.11-.12*a));
-        const rgb=b.color.join(','),alpha=a*(.78+.22*Math.sin(t*21+s.tw));
-        ctx.strokeStyle='rgba('+rgb+','+alpha+')';ctx.lineWidth=1.5*a+.35;
-        ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();
-        ctx.fillStyle='rgba('+rgb+','+alpha+')';ctx.beginPath();ctx.arc(p[0],p[1],1.25*a+.35,0,Math.PI*2);ctx.fill();
+  const palettes=[[255,191,83],[255,109,170],[104,185,255],[83,241,192],[191,137,255],[255,226,158]];
+  function addBurst(x,y,staticAge=0){
+    const col=palettes[Math.floor(rand(0,palettes.length))],R=Math.min(w,h)*rand(.23,.39);
+    const particles=[];
+    for(let ring=0;ring<2;ring++){
+      const count=ring?38:94;
+      for(let i=0;i<count;i++){
+        const a=i/count*Math.PI*2+rand(-.022,.022);
+        const v=R*(ring?rand(.43,.64):rand(.83,1.12));
+        particles.push({vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(1.7,2.7),
+          phase:rand(0,6.28),size:rand(.75,1.65),ring});
       }
     }
-    ctx.restore();bursts=bursts.filter(b=>b.age<2.8);
+    bursts.push({x,y,col,particles,age:staticAge});
+    if(!staticAge)boom(x/w);
+  }
+  function drawBursts(dt){
+    c.save();c.globalCompositeOperation='lighter';
+    for(const b of bursts){
+      b.age+=dt;const t=b.age;
+      if(t<.25)glow(c,b.x,b.y,42*(1-t/.25),[255,235,177],.95);
+      for(const p of b.particles){
+        const alpha=clamp(1-t/p.life);if(alpha<=0)continue;
+        const pos=u=>{const travel=(1-Math.exp(-1.35*u))/1.35;
+          return [b.x+p.vx*travel,b.y+p.vy*travel+22*u*u]};
+        const head=pos(t),tail=pos(Math.max(0,t-.16-.19*alpha));
+        const a=alpha*(.78+.22*Math.sin(22*t+p.phase));
+        const col=p.ring?[255,230,177]:b.col;
+        const gradient=c.createLinearGradient(tail[0],tail[1],head[0],head[1]);
+        gradient.addColorStop(0,rgb(col,0));gradient.addColorStop(.65,rgb(col,a*.65));gradient.addColorStop(1,rgb(col,a));
+        c.strokeStyle=gradient;c.lineWidth=p.size*(.6+alpha);
+        c.beginPath();c.moveTo(tail[0],tail[1]);c.lineTo(head[0],head[1]);c.stroke();
+        sparkGlow(c,head[0],head[1],p.size*4,col,a*.55);
+        c.fillStyle=rgb([255,246,218],a*.9);c.beginPath();c.arc(head[0],head[1],p.size*.73,0,Math.PI*2);c.fill();
+        if(t>.55&&Math.sin(p.phase+t*35)>.89){
+          const q=pos(Math.max(0,t-.10));c.fillStyle=rgb(col,a*.6);
+          c.fillRect(q[0]+Math.sin(p.phase)*3,q[1]+4,1.3,1.3);
+        }
+      }
+    }
+    c.restore();bursts=bursts.filter(b=>b.age<2.8);
+  }
+  // All audio is synthesized locally. The first click unlocks the audio context.
+  function initAudio(){
+    if(!enabled)return null;
+    try{
+      if(!audio){
+        const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+        const ctx=new AC(),master=ctx.createGain(),lim=ctx.createDynamicsCompressor();
+        master.gain.value=.42;lim.threshold.value=-16;lim.ratio.value=5;
+        master.connect(lim);lim.connect(ctx.destination);
+        const noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),data=noise.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+        audio={ctx,master,noise};
+      }
+      if(audio.ctx.state==='suspended')audio.ctx.resume().catch(()=>{});
+      return audio;
+    }catch(e){return null}
+  }
+  function beginFlight(){
+    const a=initAudio();if(!a)return;
+    stopFlight();
+    const {ctx,master,noise}=a,now=ctx.currentTime;
+    const wind=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    wind.buffer=noise;wind.loop=true;filter.type='bandpass';filter.Q.value=.7;
+    filter.frequency.value=230;gain.gain.setValueAtTime(0,now);
+    wind.connect(filter);filter.connect(gain);gain.connect(master);wind.start();
+    const tone=ctx.createOscillator(),toneGain=ctx.createGain();
+    tone.type='sine';tone.frequency.value=65;toneGain.gain.value=0;
+    tone.connect(toneGain);toneGain.connect(master);tone.start();
+    const harmonic=ctx.createOscillator(),harmGain=ctx.createGain();
+    harmonic.type='sine';harmonic.frequency.value=98;harmGain.gain.value=0;
+    harmonic.connect(harmGain);harmGain.connect(master);harmonic.start();
+    flightSound={wind,filter,gain,tone,toneGain,harmonic,harmGain};
+  }
+  function updateFlight(warp,energy){
+    if(!flightSound||!audio)return;
+    const {ctx}=audio,t=ctx.currentTime,f=flightSound;
+    f.filter.frequency.setTargetAtTime(190+warp*1550+energy*650,t,.15);
+    f.gain.gain.setTargetAtTime(.018+warp*.14+energy*.05,t,.12);
+    f.tone.frequency.setTargetAtTime(65+warp*42+energy*220,t,.13);
+    f.harmonic.frequency.setTargetAtTime(98+warp*62+energy*330,t,.13);
+    f.toneGain.gain.setTargetAtTime(.028+energy*.055,t,.15);
+    f.harmGain.gain.setTargetAtTime(.012+energy*.025,t,.15);
+  }
+  function stopFlight(){
+    if(!flightSound||!audio)return;
+    const f=flightSound,t=audio.ctx.currentTime;
+    for(const gain of [f.gain,f.toneGain,f.harmGain]){
+      gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.045);
+    }
+    for(const src of [f.wind,f.tone,f.harmonic]){try{src.stop(t+.28)}catch(e){}}
+    flightSound=null;
+  }
+  function boom(pan){
+    if(!enabled||!audio)return;
+    const {ctx,master,noise}=audio,t=ctx.currentTime+.015;
+    const bus=ctx.createGain(),panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
+    bus.gain.value=.55;
+    if(panner){panner.pan.value=Math.max(-.8,Math.min(.8,(pan-.5)*1.4));bus.connect(panner);panner.connect(master)}
+    else bus.connect(master);
+    function noiseHit(at,duration,freq,kind,volume){
+      const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),v=ctx.createGain();
+      src.buffer=noise;f.type=kind;f.frequency.value=freq;f.Q.value=.8;
+      v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(volume,at+.008);
+      v.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      src.connect(f);f.connect(v);v.connect(bus);src.start(at,rand(0,1.8),duration);
+      src.onended=()=>{src.disconnect();f.disconnect();v.disconnect()};
+    }
+    noiseHit(t,.65,145,'lowpass',.85);
+    noiseHit(t,.18,1300,'bandpass',.28);
+    for(let i=0;i<13;i++)noiseHit(t+rand(.13,1.05),rand(.025,.095),rand(1100,4200),'bandpass',rand(.025,.12));
+    setTimeout(()=>{try{bus.disconnect();if(panner)panner.disconnect()}catch(e){}},1800);
   }
   function setStatus(s){if(status.textContent!==s)status.textContent=s}
-  function finish(){
-    mode='celebrate';intro.hidden=true;skip.hidden=true;reveal.hidden=false;
+  function change(m){mode=m;since=performance.now();main.dataset.mode=m}
+  function revealMessage(){
+    intro.hidden=true;skip.hidden=true;reveal.hidden=false;
     requestAnimationFrame(()=>reveal.classList.add('show'));
     reveal.focus({preventScroll:true});announce.textContent='Feliz año nuevo mi Azul';
-    setStatus('Celebración');nextBurst=0;
-    if(!reduced.matches){firework(w*.22,h*.3);firework(w*.78,h*.32)}
+  }
+  function celebrate(){
+    stopFlight();change('celebrate');bursts=[];nextBurst=.5;setStatus('Celebración');
+    if(reduced.matches){
+      addBurst(w*.19,h*.25,.55);addBurst(w*.81,h*.3,.55);
+    }else{
+      addBurst(w*.18,h*.26);addBurst(w*.81,h*.29);addBurst(w*.5,h*.15);
+    }
+    revealMessage();
   }
   function launch(){
     if(mode!=='idle')return;
-    intro.style.opacity='0';intro.style.pointerEvents='none';
-    mode='flight';began=performance.now();bursts=[];travel=0;
-    skip.hidden=false;setStatus('Viaje estelar');announce.textContent='Comienza el viaje estelar';
-    if(reduced.matches)finish();
+    initAudio();intro.style.opacity='0';intro.style.pointerEvents='none';
+    change('flight');skip.hidden=false;setStatus('Viaje estelar');announce.textContent='Comienza el viaje estelar';
+    if(reduced.matches)celebrate();else beginFlight();
   }
   function reset(){
-    mode='idle';bursts=[];reveal.classList.remove('show');reveal.hidden=true;
+    stopFlight();change('idle');bursts=[];reveal.classList.remove('show');reveal.hidden=true;
     intro.hidden=false;intro.style.opacity='1';intro.style.pointerEvents='auto';
     skip.hidden=true;setStatus('En órbita');announce.textContent='Viaje reiniciado';start.focus({preventScroll:true});
   }
   function frame(now){
-    const dt=Math.min(.05,(now-last)/1000||.016);last=now;clock+=dt;
-    ctx.clearRect(0,0,w,h);
-    const t=mode==='flight'?(now-began)/1000:0;
+    const dt=Math.min(.05,Math.max(0,(now-last)/1000||.016));last=now;
+    if(!reduced.matches)clock+=dt;
+    c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,w,h);
+    const t=(now-since)/1000;
     if(mode==='idle'){
-      ctx.drawImage(galaxy,0,0,w,h);starField(0,0,1);
+      c.drawImage(galaxy,0,0,w,h);drawStars(0,0,1);
     }else if(mode==='flight'){
-      if(t<6.7){
-        const warp=smooth(t/1.1)*(1-smooth((t-4.1)/1.7));
-        const fade=1-smooth((t-5.3)/1.4);
-        if(t<1.4){ctx.globalAlpha=(1-smooth(t/1.4))*.65;ctx.drawImage(galaxy,0,0,w,h);ctx.globalAlpha=1}
-        travel+=dt*.34*warp;
-        starField(travel,warp,fade);
-        if(t>5.5)setStatus('El vacío');
-      }else if(t<11.2){
-        const u=(t-6.7)/4.5;
-        const power=clamp(.05+.95*u*u+Math.sin(u*29)*.12*u);
-        flare(power,t);setStatus('Luz dorada');
+      if(t<6.4){
+        const warp=smooth(t/1.05)*(1-smooth((t-4.1)/1.65));
+        const fade=1-smooth((t-5.15)/1.25);
+        if(t<1.3){c.globalAlpha=1-smooth(t/1.3);c.drawImage(galaxy,0,0,w,h);c.globalAlpha=1}
+        drawStars(dt,warp,fade);updateFlight(warp,0);
+        if(t>5.3)setStatus('El vacío');
+      }else if(t<10.8){
+        const u=(t-6.4)/4.4,p=clamp(.06+.94*u*u+Math.sin(u*26)*.095*u);
+        flare(p,t);updateFlight(0,p);setStatus('Luz dorada');
       }else{
-        if(t<11.65)flare(1-smooth((t-11.2)/.45),t);
-        finish();
+        stopFlight();change('bloom');setStatus('Destello');
       }
-    }
-    if(mode==='celebrate'){
-      starField(0,0,.32);
-      if(!reduced.matches){
+    }else if(mode==='bloom'){
+      const u=clamp(t/1.65);
+      if(u>.55){
+        if(!bursts.length){addBurst(w*.19,h*.27);addBurst(w*.81,h*.29);addBurst(w*.5,h*.16)}
+        drawBursts(dt);
+      }
+      screenBloom(u);
+      if(u>=1){
+        change('celebrate');setStatus('Celebración');nextBurst=.55;revealMessage();
+      }
+    }else if(mode==='celebrate'){
+      if(reduced.matches){drawBursts(0)}
+      else{
         nextBurst-=dt;
         if(nextBurst<=0){
-          const x=rand(.08,.92)*w,y=rand(.13,.74)*h;
-          if(Math.abs(x-w/2)>w*.19||Math.abs(y-h/2)>h*.18)firework(x,y);
-          nextBurst=rand(.55,1.1);
+          const side=Math.random()<.5, x=side?rand(.10,.30)*w:rand(.70,.90)*w;
+          addBurst(x,rand(.13,.64)*h);nextBurst=rand(.55,1.15);
         }
         drawBursts(dt);
       }
     }
     requestAnimationFrame(frame);
   }
+  sound.addEventListener('click',()=>{
+    enabled=!enabled;
+    sound.setAttribute('aria-pressed',String(enabled));
+    sound.setAttribute('aria-label',enabled?'Silenciar sonido':'Activar sonido');
+    sound.querySelector('span').textContent=enabled?'Sonido':'Silencio';
+    if(enabled){
+      const a=initAudio();if(a){a.master.gain.setTargetAtTime(.42,a.ctx.currentTime,.04);
+        if(mode==='flight')beginFlight()}
+    }else if(audio){
+      audio.master.gain.setTargetAtTime(0,audio.ctx.currentTime,.035);stopFlight();
+    }
+  });
   start.addEventListener('click',launch);replay.addEventListener('click',reset);
-  skip.addEventListener('click',finish);
+  skip.addEventListener('click',()=>{stopFlight();celebrate()});
   addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 })();
+
 </script>
 </body>
 </html>
