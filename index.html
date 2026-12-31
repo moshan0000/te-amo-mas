@@ -80,7 +80,7 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
   const start=document.getElementById('start'), replay=document.getElementById('replay'), skip=document.getElementById('skip');
   const status=document.getElementById('status'), announce=document.getElementById('announce');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let w=0,h=0,dpr=1,mode='idle',began=0,last=0,clock=0,stars=[],bursts=[],nextBurst=0;
+  let w=0,h=0,dpr=1,mode='idle',began=0,last=0,clock=0,travel=0,stars=[],bursts=[],nextBurst=0;
   const galaxy=document.createElement('canvas'), g=galaxy.getContext('2d');
   const rand=(a,b)=>a+Math.random()*(b-a);
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -128,7 +128,7 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
     const scale=Math.max(w,h)*.69,cx=w/2,cy=h/2;
     for(const s of stars){
       let z=s.z;
-      if(warp>0)z=.06+((s.z-.06-t*.34*warp)% .94+.94)%.94;
+      if(t>0)z=.06+((s.z-.06-t)% .94+.94)%.94;
       const x=cx+s.x*w*.54*s.z/z,y=cy+s.y*h*.54*s.z/z;
       if(x< -30||x>w+30||y< -30||y>h+30)continue;
       const a=opacity*(.45+.35*Math.sin(clock*1.2+s.phase))*(.55+.45*(1-z));
@@ -200,7 +200,7 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
   function launch(){
     if(mode!=='idle')return;
     intro.style.opacity='0';intro.style.pointerEvents='none';
-    mode='flight';began=performance.now();bursts=[];
+    mode='flight';began=performance.now();bursts=[];travel=0;
     skip.hidden=false;setStatus('Viaje estelar');announce.textContent='Comienza el viaje estelar';
     if(reduced.matches)finish();
   }
@@ -220,7 +220,8 @@ h2{font-size:clamp(44px,7.6vw,120px);color:#ffe2a2;text-shadow:0 0 30px #ffae536
         const warp=smooth(t/1.1)*(1-smooth((t-4.1)/1.7));
         const fade=1-smooth((t-5.3)/1.4);
         if(t<1.4){ctx.globalAlpha=(1-smooth(t/1.4))*.65;ctx.drawImage(galaxy,0,0,w,h);ctx.globalAlpha=1}
-        starField(t,warp,fade);
+        travel+=dt*.34*warp;
+        starField(travel,warp,fade);
         if(t>5.5)setStatus('El vacío');
       }else if(t<11.2){
         const u=(t-6.7)/4.5;
